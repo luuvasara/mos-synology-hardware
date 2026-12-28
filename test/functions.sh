@@ -16,6 +16,7 @@ chmod +x /usr/bin/plugins/mos-synology-hardware /usr/local/bin/notify
 . "$here/../functions"
 fail=0
 check() { if eval "$2"; then echo "ok: $1"; else echo "FAIL: $1"; cat /tmp/calls; fail=1; fi; }
+# shellcheck disable=SC2034 # rc is read by the eval in check
 go() { : >/tmp/calls; "$@" >/dev/null 2>&1; rc=$?; }
 
 for f in install mos_start apply; do
