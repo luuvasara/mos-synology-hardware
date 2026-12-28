@@ -10,7 +10,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
 )
 
 // A made-up DS2415+ with a DX1215, laid out as sysfs shows the real one.

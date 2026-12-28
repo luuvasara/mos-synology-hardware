@@ -246,4 +246,3 @@ func (s Synology) lights(on bool) error {
 	}
 	return errors.Join(failed...)
 }
-
