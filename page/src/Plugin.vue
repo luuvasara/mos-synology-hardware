@@ -78,15 +78,16 @@
     <v-card v-if="settings && report?.supported">
       <v-card-title>Settings</v-card-title>
       <v-card-text>
-        <v-switch v-model="settings.bay_lights" class="mb-6" label="Bay lights" color="primary" persistent-hint
-          hint="ex. off for a machine in a bedroom. Default on">
+        <v-switch v-model="settings.bay_lights" label="Bay lights" color="primary" hide-details>
           <template #append><Help text="Finding a disk by its light needs them on. The synology_dx driver drives them, and it loads only with an expansion unit attached." /></template>
         </v-switch>
+        <p class="text-caption mb-6">ex. off for a machine in a bedroom. Default on</p>
         <v-text-field v-model.number="settings.locate_seconds" type="number" label="Blink for (seconds)" min="1" max="300"
-          :error-messages="badSeconds ? 'A whole number from 1 to 300, ex. 60' : ''"
-          persistent-hint hint="1 to 300; ex. 60 gives time to walk to the machine. Default 30">
+          :error="badSeconds" hide-details>
           <template #append><Help text="How long Blink flashes a bay's light. It then stops by itself, also if this page is closed." /></template>
         </v-text-field>
+        <p class="text-caption" :class="{ 'text-error': badSeconds }">{{ badSeconds ? 'A whole number from 1 to 300, ex. 60'
+          : '1 to 300; ex. 60 gives time to walk to the machine. Default 30' }}</p>
       </v-card-text>
       <v-card-actions>
         <v-btn color="primary" :disabled="badSeconds || busy" @click="save">Save</v-btn>

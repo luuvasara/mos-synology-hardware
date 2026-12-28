@@ -3,7 +3,8 @@
 <template>
   <v-card v-for="unit in units" :key="unit.id" class="mb-4">
     <v-card-title class="text-wrap">
-      <Fact :fact="unit.name" />
+      {{ unit.name.value || 'Unit not identified' }}
+      <div class="text-caption text-medium-emphasis wrap">from {{ unit.name.source }}</div>
     </v-card-title>
     <v-card-text>
       <v-table v-if="unit.bays.length" density="compact">
@@ -44,7 +45,7 @@
         <tbody>
           <tr v-for="r in [...unit.fans, ...unit.facts]" :key="r.name">
             <td class="px-1 px-sm-4">{{ r.name }}<Help :text="r.about" /></td>
-            <td class="px-1 px-sm-4 wrap"><Fact :fact="r" brief /></td>
+            <td class="px-1 px-sm-4 wrap" :class="{ 'text-error font-weight-bold': r.value === 'FAILED' }"><Fact :fact="r" brief /></td>
           </tr>
         </tbody>
       </v-table>
