@@ -24,7 +24,13 @@ start_driver() {
 # A missing driver must not make installing or updating the plugin fail: the
 # page still shows the disks, and the warning says what is missing.
 install() { start_driver || true; }
-plugin_update() { start_driver || true; }
+# A driver this plugin loaded before the update is replaced by the new build; one loaded
+# by something else is left alone.
+plugin_update() {
+	local out
+	out=$("$BIN" driver unload 2>&1) || tell "The driver of the old version stays loaded until a restart: $out" warning
+	start_driver || true
+}
 mos_start() { start_driver || true; }
 apply() { start_driver; }
 

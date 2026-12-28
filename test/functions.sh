@@ -18,10 +18,13 @@ fail=0
 check() { if eval "$2"; then echo "ok: $1"; else echo "FAIL: $1"; cat /tmp/calls; fail=1; fi; }
 go() { : >/tmp/calls; "$@" >/dev/null 2>&1; rc=$?; }
 
-for f in install plugin_update mos_start apply; do
+for f in install mos_start apply; do
 	go $f
 	check "$f applies the driver" '[ $rc = 0 ] && grep -qx "bin driver apply" /tmp/calls && ! grep -q "^notify" /tmp/calls'
 done
+go plugin_update
+check "an update unloads the old driver before loading the new one" '[ $rc = 0 ] && [ "$(cat /tmp/calls)" = "bin driver unload
+bin driver apply" ]'
 export FAKE_FAIL=1
 go mos_start
 check "a failed load at boot is told, with the reason only" '[ $rc = 0 ] && grep -q "^notify .*-m made-up failure -p warning" /tmp/calls'

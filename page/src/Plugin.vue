@@ -90,7 +90,7 @@
       </v-card-text>
       <v-card-actions>
         <v-btn color="primary" :disabled="badSeconds || busy" @click="save">Save</v-btn>
-        <span v-if="saved" class="text-caption">Saved and applied.</span>
+        <span v-if="saved" class="text-caption">Saved, being applied. A failure arrives as a MOS notification.</span>
       </v-card-actions>
     </v-card>
   </v-container>
