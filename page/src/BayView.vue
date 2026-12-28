@@ -1,0 +1,87 @@
+<!-- The units and their bays. What a bay holds comes from the program (sysfs),
+     power state, temperature and pool from MOS, matched by device name. -->
+<template>
+  <v-card v-for="unit in units" :key="unit.id" class="mb-4">
+    <v-card-title class="text-wrap">
+      <Fact :fact="unit.name" />
+    </v-card-title>
+    <v-card-text>
+      <v-table v-if="unit.bays.length" density="compact">
+        <thead>
+          <tr>
+            <th class="px-1 px-sm-4">Bay<Help text="The bay's number in this unit, worked out from the controller port the disk is on. Ex. bay 1 is the top left tray." /></th>
+            <th class="px-1 px-sm-4">Disk<Help text="Model and serial are what the kernel kept when it found the disk. Power state, temperature and pool are MOS's own; a sleeping disk is not woken for them. The list follows changes by itself." /></th>
+            <th class="px-1 px-sm-4">Light<Help text="What the driver shows now. Green: disk present and active. Orange: fault. Blinking orange: being located. Without the driver the state is not known." /></th>
+            <th class="px-1 px-sm-4">Find<Help text="Blink flashes the bay's orange light so you can find the tray. It touches no disk and stops by itself after the time set under Settings (default 30 s)." /></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="bay in unit.bays" :key="bay.id" :data-bay="bay.id">
+            <td class="px-1 px-sm-4">{{ bay.number }}</td>
+            <td v-if="bay.disk" class="py-2 px-1 px-sm-4 wrap">
+              <Fact :fact="bay.disk.model" brief />
+              <Fact :fact="bay.disk.serial" brief />
+              <div class="text-caption">{{ known(bay).stateText }}</div>
+              <div class="text-caption">{{ known(bay).poolText }}</div>
+            </td>
+            <td v-else class="text-medium-emphasis px-1 px-sm-4">No disk seen: the bay is empty, or the disk does not answer.</td>
+            <td class="py-2 px-1 px-sm-4 wrap"><Fact :fact="bay.light" brief /></td>
+            <td class="px-1 px-sm-4">
+              <v-btn size="small" variant="tonal" :aria-label="`Blink bay ${bay.id}`" :disabled="busy || bay.locating || !drivable(bay)"
+                @click="$emit('locate', bay.id)">{{ bay.locating ? 'Blinking' : 'Blink' }}</v-btn>
+            </td>
+          </tr>
+        </tbody>
+      </v-table>
+      <template v-if="unit.bays.length">
+        <ReadFrom :columns="columns(unit)" />
+        <div class="text-caption text-medium-emphasis">Power state, temperature and pool from MOS (/api/v1/disks and /api/v1/pools), by device name</div>
+        <p v-if="unit.bays.some((b) => !drivable(b))" class="text-caption mt-2">Blink is greyed out where the bay's light
+          cannot be driven; the Light column says why.</p>
+      </template>
+      <p v-else class="text-warning">Bays not numbered.</p>
+      <v-table v-if="unit.fans.length || unit.facts.length" density="compact" class="mt-4">
+        <tbody>
+          <tr v-for="r in [...unit.fans, ...unit.facts]" :key="r.name">
+            <td class="px-1 px-sm-4">{{ r.name }}<Help :text="r.about" /></td>
+            <td class="px-1 px-sm-4 wrap"><Fact :fact="r" brief /></td>
+          </tr>
+        </tbody>
+      </v-table>
+      <ReadFrom v-if="unit.fans.length || unit.facts.length" :columns="[['Fans and power', [...unit.fans, ...unit.facts]]]" />
+    </v-card-text>
+  </v-card>
+</template>
+
+<script setup>
+import Fact from './Fact.vue';
+import Help from './Help.vue';
+import ReadFrom from './ReadFrom.vue';
+
+const props = defineProps({
+  units: { type: Array, required: true },
+  drives: { type: Object, required: true }, // device name -> what MOS knows
+  busy: Boolean,
+});
+defineEmits(['locate']);
+
+const drivable = (bay) => bay.light.value && !bay.light.value.startsWith('off');
+// MOS's entry for the bay's disk. A serial that differs means MOS's list is
+// still the one from before a disk was changed, so nothing of it is shown.
+const known = (bay) => {
+  const d = props.drives[bay.disk.device];
+  const serial = bay.disk.serial.value;
+  if (!d || (serial && d.serial && d.serial !== serial)) {
+    return { stateText: `${bay.disk.device}: MOS does not list this disk yet`, poolText: '' };
+  }
+  return { stateText: `${bay.disk.device}: ${d.stateText}`, poolText: d.poolText || 'In no pool MOS lists' };
+};
+const columns = (unit) => {
+  const disks = unit.bays.map((b) => b.disk).filter(Boolean);
+  return [['Model', disks.map((d) => d.model)], ['Serial', disks.map((d) => d.serial)], ['Light', unit.bays.map((b) => b.light)]];
+};
+</script>
+
+<style scoped>
+.wrap { overflow-wrap: anywhere; }
+</style>

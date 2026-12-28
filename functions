@@ -1,0 +1,41 @@
+#!/bin/bash
+# Functions MOS calls for the Synology Hardware plugin. install and
+# plugin_update get 60 s from MOS, mos_start 300 s.
+BIN=/usr/bin/plugins/mos-synology-hardware
+# MOS starts plugins at boot without this folder in PATH, and notify is there.
+PATH=$PATH:/usr/local/bin
+
+tell() {
+	command -v notify >/dev/null && notify -t "Synology Hardware" -m "$1" -p "$2"
+	echo "$1" >&2
+}
+
+# Loads the driver on a DS2415+ and applies the bay light setting; elsewhere the
+# program says why and does nothing. A failure is told, and fans are not touched.
+start_driver() {
+	local out
+	if ! out=$("$BIN" driver apply 2>&1); then
+		tell "$(jq -r '.error // empty' <<<"$out" 2>/dev/null || echo "$out")" warning
+		return 1
+	fi
+	echo "$out"
+}
+
+# A missing driver must not make installing or updating the plugin fail: the
+# page still shows the disks, and the warning says what is missing.
+install() { start_driver || true; }
+plugin_update() { start_driver || true; }
+mos_start() { start_driver || true; }
+apply() { start_driver; }
+
+# Called before a new MOS kernel is booted, with its version.
+mos_osupdate() {
+	"$BIN" driver has "$1" >/dev/null 2>&1 ||
+		tell "No Synology driver in this plugin version for the new kernel $1. After the restart the bay lights of the DS2415+ stay dark and the expansion unit's fan state cannot be read. The fans run as the hardware runs them. Look for a plugin update." warning
+}
+
+uninstall() {
+	local out
+	out=$("$BIN" driver unload 2>&1) || tell "$out" warning
+	echo "$out"
+}
