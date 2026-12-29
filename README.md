@@ -30,21 +30,27 @@ Only administrators can use the page: MOS guards plugin commands that way.
 
 ## Tested on real hardware
 
-A DS2415+ with a DX1215 running MOS, with an earlier build of this plugin:
+A DS2415+ with a DX1215 running MOS.
+
+With version 2026.1229.1:
+
+- With the driver removed by hand, the status said it was not loaded and Blink was refused with the reason. The
+  plugin then loaded it, a bay of the DX1215 blinked, and the plugin unloaded and loaded it again. The fan level was
+  unchanged and the disk array stayed valid.
+- An SSD (solid-state drive) was pulled from DX1215 bay 4, with its pool unmounted, and put back: the status showed
+  the bay without a disk and then with the same serial number again.
+
+With an earlier build:
 
 - Blink on each of the 24 bays turned only the asked bay orange, and the light then went back. Judged from
   photographs. In both boxes the bay numbers run left to right, then down.
 - With the program that times a 60 second blink killed, the light was still orange about 36 seconds later and the
   status still said it was blinking. After the 60 seconds, the next reading of the status put it out.
-- The driver was already loaded by the unit's own start script. The plugin used it and left it loaded. Removing the
-  package left it loaded and the unit's fan level unchanged.
-
+- A driver already loaded by the unit's own start script was used and left loaded, also when the package was removed.
 - Two disks put to sleep stayed asleep through 36 readings of the status in three minutes.
 
-Not tried there: a disk pulled and put back, whether a sleeping disk stays asleep while the page itself is open (it
-also asks MOS for its disk data), and the plugin loading the driver itself.
-
-PENDING-VERIFY: a disk pulled and put back.
+Not tried there: the open page while a disk is pulled or asleep, pulling a disk whose pool is mounted, and loading
+the driver at a start of MOS.
 
 ## Which machines
 
