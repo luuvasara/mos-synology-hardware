@@ -38,8 +38,10 @@ A DS2415+ with a DX1215 running MOS, with an earlier build of this plugin:
 - The driver was already loaded by the unit's own start script. The plugin used it and left it loaded. Removing the
   package left it loaded and the unit's fan level unchanged.
 
-Not tested there: a disk pulled and put back, whether a sleeping disk stays asleep while the page is open, and the
-plugin loading the driver itself.
+- Two disks put to sleep stayed asleep through 36 readings of the status in three minutes.
+
+Not tried there: a disk pulled and put back, whether a sleeping disk stays asleep while the page itself is open (it
+also asks MOS for its disk data), and the plugin loading the driver itself.
 
 PENDING-VERIFY: a disk pulled and put back.
 

@@ -4,7 +4,7 @@
   <v-card v-for="unit in units" :key="unit.id" class="mb-4">
     <v-card-title class="text-wrap">
       {{ unit.name.value || 'Unit not identified' }}
-      <div class="text-caption text-medium-emphasis wrap">from {{ unit.name.source }}</div>
+      <div class="text-medium-emphasis wrap" style="font-size: 0.75rem; line-height: 1.25rem">from {{ unit.name.source }}</div>
     </v-card-title>
     <v-card-text>
       <v-table v-if="unit.bays.length" density="compact">
