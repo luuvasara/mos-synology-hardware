@@ -33,7 +33,7 @@
                 builds in this version: {{ report.driver.builds.join(', ') || 'none' }} (from /sys/module and /usr/lib/mos-synology-hardware)
               </div>
             </v-alert>
-            <p class="mt-3">No fan can be set here. The DS2415+ rear fans can be neither set nor read by this plugin; of the DX1215 it reads the fan state.<Help text="Neither this plugin nor MOS regulates the fans of these units: they run as the hardware runs them. Ex. if disks get warm, move the unit to a cooler place." /></p>
+            <p class="mt-3">No fan can be set here. The DS2415+ rear fans can be neither set nor read by this plugin; of the DX1215 it reads the fan state.<Help text="This plugin does not regulate the fans of these units: they run as the hardware runs them. Ex. if disks get warm, move the unit to a cooler place." /></p>
           </v-card-text>
         </v-card>
 

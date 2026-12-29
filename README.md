@@ -23,7 +23,8 @@ Open Settings, System Configuration, MOS Hub Settings and add [mos-templates](ht
   opened again.
 - **Bay lights.** On by default; off for a quiet room. Without the driver the DS2415+ bays stay dark.
 - **Fans.** The fan state of the DX1215 is read, not set. The DS2415+ rear fans can be neither set nor read by
-  this plugin. Neither this plugin nor MOS regulates the fans of these units.
+  this plugin. This plugin does not regulate the fans of these
+  units.
 
 Only administrators can use the page: MOS guards plugin commands that way.
 
