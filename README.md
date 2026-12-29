@@ -18,7 +18,9 @@ Open Settings, System Configuration, MOS Hub Settings and add [mos-templates](ht
   kept when it found the disk, and MOS supplies the power state and temperature.
 - **Light column.** With the bay lights on, a bay with a disk is shown green and one without dark. These two are
   derived from the driver's setting and the disk that is seen, not read from the lamp, and are marked so.
-- **Blink.** Flashes a bay's orange light for 30 seconds (1 to 300, under Settings) so that you find the tray.
+- **Blink.** Flashes a bay's orange light for 30 seconds (1 to 300, under Settings) so that you find the tray. The plugin runs
+  no service: if the program that times a blink is killed, the light stays on past its time until the page is
+  opened again.
 - **Bay lights.** On by default; off for a quiet room. Without the driver the DS2415+ bays stay dark.
 - **Fans.** The fan state of the DX1215 is read, not set. The DS2415+ rear fans can be neither set nor read by
   this plugin. Neither this plugin nor MOS regulates the fans of these units.
@@ -29,14 +31,16 @@ Only administrators can use the page: MOS guards plugin commands that way.
 
 A DS2415+ with a DX1215 running MOS, with an earlier build of this plugin:
 
-- Blink flashed exactly the asked bay, and the light then went back: DS2415+ bays 2 and 10, DX1215 bays 1 and 4.
-- The driver was already loaded by the unit's own start script. The plugin used it and left it loaded.
+- Blink on each of the 24 bays turned only the asked bay orange, and the light then went back. Judged from
+  photographs. In both boxes the bay numbers run left to right, then down.
+- With the program that times a 60 second blink killed, the light was still orange about 36 seconds later and the
+  status still said it was blinking. After the 60 seconds, the next reading of the status put it out.
+- The driver was already loaded by the unit's own start script. The plugin used it and left it loaded. Removing the
+  package left it loaded and the unit's fan level unchanged.
 
-Not tested there: the plugin loading and unloading the driver itself, and whether a sleeping disk stays asleep
-while the page is open.
+Not tested there: a disk pulled and put back, whether a sleeping disk stays asleep while the page is open, and the
+plugin loading the driver itself.
 
-PENDING-VERIFY: blink on all 24 bays.
-PENDING-VERIFY: blink ended by force.
 PENDING-VERIFY: a disk pulled and put back.
 
 ## Which machines
