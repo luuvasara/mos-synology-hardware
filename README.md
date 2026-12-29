@@ -37,6 +37,8 @@ With version 2026.1229.1:
 - With the driver removed by hand, the status said it was not loaded and Blink was refused with the reason. The
   plugin then loaded it, a bay of the DX1215 blinked, and the plugin unloaded and loaded it again. The fan level was
   unchanged and the disk array stayed valid.
+- At a start of MOS the plugin loaded the driver and switched the bay lights on.
+- Two disks put to sleep stayed asleep for five minutes while the status was read every 20 seconds.
 - An SSD (solid-state drive) was pulled from DX1215 bay 4, with its pool unmounted, and put back: the status showed
   the bay without a disk and then with the same serial number again.
 
@@ -49,8 +51,7 @@ With an earlier build:
 - A driver already loaded by the unit's own start script was used and left loaded, also when the package was removed.
 - Two disks put to sleep stayed asleep through 36 readings of the status in three minutes.
 
-Not tried there: the open page while a disk is pulled or asleep, pulling a disk whose pool is mounted, and loading
-the driver at a start of MOS.
+Not tried there: the open page while a disk is pulled or asleep, and pulling a disk whose pool is mounted.
 
 ## Which machines
 
