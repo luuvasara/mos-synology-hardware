@@ -12,7 +12,7 @@
           <tr>
             <th class="px-1 px-sm-4">Bay<Help text="The bay's number in this unit, worked out from the controller port the disk is on. Ex. bay 1 is the top left tray." /></th>
             <th class="px-1 px-sm-4">Disk<Help text="Model and serial are what the kernel kept when it found the disk. Power state, temperature and pool are MOS's own; a sleeping disk is not woken for them. The list follows changes by itself." /></th>
-            <th class="px-1 px-sm-4">Light<Help text="What the driver shows now. Green: disk present and active. Orange: fault. Blinking orange: being located. Without the driver the state is not known." /></th>
+            <th class="px-1 px-sm-4">Light<Help text="Green: the bay has a disk. Dark: no disk is seen in it. Both are marked derived: the lamp follows the disk, and the state is worked out from the driver's setting and the disk that is seen, not read from the lamp. Orange: fault. Blinking orange: being located. Without the driver the state is not known." /></th>
             <th class="px-1 px-sm-4">Find<Help text="Blink flashes the bay's orange light so you can find the tray. It touches no disk and stops by itself after the time set under Settings (default 30 s)." /></th>
           </tr>
         </thead>
@@ -26,7 +26,10 @@
               <div class="text-caption">{{ known(bay).poolText }}</div>
             </td>
             <td v-else class="text-medium-emphasis px-1 px-sm-4">No disk seen: the bay is empty, or the disk does not answer.</td>
-            <td class="py-2 px-1 px-sm-4 wrap"><Fact :fact="bay.light" brief /></td>
+            <td class="py-2 px-1 px-sm-4 wrap">
+              <Fact :fact="bay.light" brief />
+              <div v-if="bay.light.derived" class="text-caption text-medium-emphasis">derived</div>
+            </td>
             <td class="px-1 px-sm-4">
               <v-btn size="small" variant="tonal" :aria-label="`Blink bay ${bay.id}`" :disabled="busy || bay.locating || !drivable(bay)"
                 @click="$emit('locate', bay.id)">{{ bay.locating ? 'Blinking' : 'Blink' }}</v-btn>

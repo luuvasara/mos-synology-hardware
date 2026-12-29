@@ -23,10 +23,12 @@ import (
 type Value struct {
 	Value  string `json:"value"`
 	Source string `json:"source"`
+	// Derived: worked out from what was read, not read itself.
+	Derived bool `json:"derived,omitempty"`
 }
 
 // Known is a value that was read.
-func Known(v, source string) Value { return Value{v, source} }
+func Known(v, source string) Value { return Value{Value: v, Source: source} }
 
 // Unknown is a value that could not be read, with the reason.
 func Unknown(why string) Value { return Value{Source: why} }
@@ -52,6 +54,9 @@ type Bay struct {
 	Disk     *Disk  `json:"disk"` // nil: no disk seen on this bay's port
 	Light    Value  `json:"light"`
 	Locating bool   `json:"locating"`
+	// follows names the driver's setting when the light follows the disk; Report
+	// then works the light out, once the disks are placed.
+	follows string
 }
 
 type Unit struct {
@@ -159,10 +164,28 @@ func (s Synology) Report() Report {
 			loose[why] = append(loose[why], d.device)
 		}
 	}
+	for u := range r.Units {
+		for i := range r.Units[u].Bays {
+			r.Units[u].Bays[i].deriveLight()
+		}
+	}
 	for _, why := range slices.Sorted(maps.Keys(loose)) {
 		r.Notes = append(r.Notes, strings.Join(loose[why], ", ")+": no bay ("+why+")")
 	}
 	return r
+}
+
+// deriveLight says what a light that follows the disk shows. The driver gives
+// only the setting, not the lamp: the state comes from whether a disk is seen.
+func (b *Bay) deriveLight() {
+	if b.follows == "" {
+		return
+	}
+	state := "dark (no disk in this bay)"
+	if b.Disk != nil {
+		state = "green (disk in the bay)"
+	}
+	b.Light = Value{Value: state, Source: b.follows + " and the disks seen (derived, not read from the lamp)", Derived: true}
 }
 
 func find(units []Unit, id string) *Bay {

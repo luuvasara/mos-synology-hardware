@@ -75,8 +75,9 @@ func (s Synology) reading(name, about, file string, text map[string]string) Read
 func (s Synology) Units() []Unit {
 	main := Unit{ID: "main", Name: Known("DS2415+ main unit", "PCI controllers"),
 		Bays: newBays("main", 12, "synology_dx driver not loaded"),
-		Fans: []Reading{{Name: "Rear fans", Value: Unknown(
-			"driven by the board's microcontroller, which has no speed reading; this plugin does not talk to it")}},
+		Fans: []Reading{{Name: "Rear fans",
+			About: "The two fans at the back of the DS2415+. The board's microcontroller drives them and gives no speed reading. This plugin does not talk to it, so it can neither set nor read these fans.",
+			Value: Unknown("this plugin can neither set nor read them")}},
 		Facts: []Reading{}}
 	s.dsLights(main.Bays)
 	out := []Unit{main}
@@ -126,7 +127,7 @@ func (s Synology) dsLights(list []Bay) {
 			case bit(fault, i):
 				b.Light = Known("fault set, but orange cannot light", "/"+drv+"/ds/pch_led_enable")
 			default:
-				b.Light = Known("green (presence and activity)", "/"+dir+"/leds_enabled")
+				b.follows = "/" + dir + "/leds_enabled"
 			}
 		}
 	}
@@ -162,7 +163,7 @@ func (s Synology) dxLights(list []Bay) {
 			case bit(fault, i):
 				b.Light = Known("orange", "/"+dir+"/fault")
 			default:
-				b.Light = Known("green (presence and activity)", "/"+dir+"/led_mask")
+				b.follows = "/" + dir + "/led_mask"
 			}
 		}
 	}

@@ -125,8 +125,27 @@ func TestBays(t *testing.T) {
 	if b := bay(t, r, "main:10"); b.Light.Value != "orange (fault)" {
 		t.Errorf("light %+v", b.Light)
 	}
-	if b := bay(t, r, "main:2"); b.Disk != nil || !strings.HasPrefix(b.Light.Value, "green") {
-		t.Errorf("empty bay %+v", b)
+	// A light that follows the disk is derived from the disk that is seen: an
+	// empty bay is not called green.
+	for _, id := range []string{"main:1", "expansion:4"} {
+		if l := bay(t, r, id).Light; !strings.HasPrefix(l.Value, "green") || !l.Derived || !strings.Contains(l.Source, "derived") {
+			t.Errorf("%s with a disk: %+v", id, l)
+		}
+	}
+	for _, id := range []string{"main:2", "expansion:1"} {
+		b := bay(t, r, id)
+		if b.Disk != nil || !strings.HasPrefix(b.Light.Value, "dark") || !b.Light.Derived {
+			t.Errorf("%s empty: %+v", id, b)
+		}
+	}
+	// Faults are read from the driver, not derived.
+	if bay(t, r, "main:10").Light.Derived {
+		t.Error("a fault called derived")
+	}
+	for _, f := range r.Units[0].Fans {
+		if f.About == "" {
+			t.Errorf("%s has no explanation", f.Name)
+		}
 	}
 	if len(r.Elsewhere) != 1 || r.Elsewhere[0].Device != "sdd" {
 		t.Errorf("elsewhere %+v", r.Elsewhere)
@@ -136,6 +155,23 @@ func TestBays(t *testing.T) {
 	}
 	if len(r.Temperatures) != 1 || r.Temperatures[0].Value.Value != "41 °C" {
 		t.Errorf("temperatures %+v", r.Temperatures)
+	}
+}
+
+// With the bay lights switched off no bay is called green or derived.
+func TestLightsOff(t *testing.T) {
+	f, s := machine(t)
+	for _, pci := range []string{"0000:03:00.0", "0000:05:00.0", "0000:06:00.0"} {
+		f.put("sys/kernel/synology_dx/ds/"+pci+"/leds_enabled", "0")
+	}
+	for _, d := range s.dxHosts() {
+		f.put(d+"/led_mask", "1")
+	}
+	r := s.Report()
+	for _, id := range []string{"main:1", "main:2", "expansion:4", "expansion:1"} {
+		if l := bay(t, r, id).Light; l.Value != "off (bay lights switched off)" || l.Derived || l.Source == "" {
+			t.Errorf("%s: %+v", id, l)
+		}
 	}
 }
 

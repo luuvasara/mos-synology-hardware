@@ -5,7 +5,7 @@ Synology NAS (network-attached storage): the DS2415+, alone or with a DX1215 exp
 in which drive bay, finds a disk by the bay's LED (light-emitting diode), reads the expansion unit's fan state and
 the board temperatures, and carries the Linux kernel driver (`synology_dx`) these need.
 
-**Experimental: this version has not yet run on the real unit.**
+**Experimental.** See [Tested on real hardware](#tested-on-real-hardware) for what has and has not run on a unit.
 
 ## Install
 
@@ -14,13 +14,30 @@ Open Settings, System Configuration, MOS Hub Settings and add [mos-templates](ht
 ## Use
 
 - **Bays.** Every bay with its disk, serial number, MOS pool and slot, temperature and power state. The page follows
-  changed and pulled disks by itself. A sleeping disk is not woken: the program reads only what the kernel kept
-  when it found the disk, and MOS supplies the power state and temperature.
+  changed and pulled disks by itself. The program sends no command to a disk for this: it reads what the kernel
+  kept when it found the disk, and MOS supplies the power state and temperature.
+- **Light column.** With the bay lights on, a bay with a disk is shown green and one without dark. These two are
+  derived from the driver's setting and the disk that is seen, not read from the lamp, and are marked so.
 - **Blink.** Flashes a bay's orange light for 30 seconds (1 to 300, under Settings) so that you find the tray.
 - **Bay lights.** On by default; off for a quiet room. Without the driver the DS2415+ bays stay dark.
-- **Fans.** Read only. Neither this plugin nor MOS regulates the fans of these units.
+- **Fans.** The fan state of the DX1215 is read, not set. The DS2415+ rear fans can be neither set nor read by
+  this plugin. Neither this plugin nor MOS regulates the fans of these units.
 
 Only administrators can use the page: MOS guards plugin commands that way.
+
+## Tested on real hardware
+
+A DS2415+ with a DX1215 running MOS, with an earlier build of this plugin:
+
+- Blink flashed exactly the asked bay, and the light then went back: DS2415+ bays 2 and 10, DX1215 bays 1 and 4.
+- The driver was already loaded by the unit's own start script. The plugin used it and left it loaded.
+
+Not tested there: the plugin loading and unloading the driver itself, and whether a sleeping disk stays asleep
+while the page is open.
+
+PENDING-VERIFY: blink on all 24 bays.
+PENDING-VERIFY: blink ended by force.
+PENDING-VERIFY: a disk pulled and put back.
 
 ## Which machines
 
@@ -46,6 +63,7 @@ restores the functions.
 |---|---|
 | Other models, ex. DS415+, DS1815+, DX513 | not known: nothing is driven |
 | Fan control | none; fans are never set |
+| DS2415+ rear fans | can be neither set nor read by this plugin |
 | Fan speeds | the fans have no speed reading |
 | Status LEDs, buzzer, network MAC addresses | not handled |
 | DS2415+ without an expansion unit | bays and disks are shown, its bay lights are not driven |
