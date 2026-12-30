@@ -1,0 +1,12 @@
+# Changelog
+
+## 2026.1230.1
+
+- A driver build for MOS kernel 6.18.71-mos, next to the one for 6.18.66-mos, so the bay lights and the expansion
+  unit's readings keep working after that kernel update, and after going back. Install this version before the update.
+
+## 2026.1229.1
+
+- An empty bay is shown dark, and light states that the plugin works out itself are marked as such.
+- Rear fans of the expansion unit can be neither set nor read, and the page says so.
+- Help buttons work with the keyboard.

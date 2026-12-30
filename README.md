@@ -51,7 +51,8 @@ With an earlier build:
 - A driver already loaded by the unit's own start script was used and left loaded, also when the package was removed.
 - Two disks put to sleep stayed asleep through 36 readings of the status in three minutes.
 
-Not tried there: the open page while a disk is pulled or asleep, and pulling a disk whose pool is mounted.
+Not tried there: the open page while a disk is pulled or asleep, and pulling a disk whose pool is mounted. All of this
+was on kernel 6.18.66-mos.
 
 ## Which machines
 

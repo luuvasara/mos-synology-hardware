@@ -1,3 +1,4 @@
 # MOS kernel release, and the sha256 of its source tree as MOS publishes it
 # (https://github.com/mos-nas/mos-kernel/releases). One driver is built for each.
 6.18.66-mos 9eb3a1815663aaa877349decf51ed1bebd9b7d4dc2eaadf833fb20e562458607
+6.18.71-mos d6a9644217967b9d6f0bf90da2c50edb41af98a80987339a89bedd5f9de304c3
