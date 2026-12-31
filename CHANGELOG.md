@@ -2,6 +2,8 @@
 
 ## 2026.1230.1
 
+- A press anywhere on a bay's row blinks its light, as its Blink button does.
+- Every second row of the tables is lightly shaded.
 - A driver build for MOS kernel 6.18.71-mos, next to the one for 6.18.66-mos, so the bay lights and the expansion
   unit's readings keep working after that kernel update, and after going back. Install this version before the update.
 

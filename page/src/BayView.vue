@@ -13,11 +13,12 @@
             <th class="px-1 px-sm-4">Bay<Help text="The bay's number in this unit, worked out from the controller port the disk is on. Ex. bay 1 is the top left tray." /></th>
             <th class="px-1 px-sm-4">Disk<Help text="Model and serial are what the kernel kept when it found the disk. Power state, temperature and pool are MOS's own; a sleeping disk is not woken for them. The list follows changes by itself." /></th>
             <th class="px-1 px-sm-4">Light<Help text="Green: the bay has a disk. Dark: no disk is seen in it. Both are marked derived: the lamp follows the disk, and the state is worked out from the driver's setting and the disk that is seen, not read from the lamp. Orange: fault. Blinking orange: being located. Without the driver the state is not known." /></th>
-            <th class="px-1 px-sm-4">Find<Help text="Blink flashes the bay's orange light so you can find the tray. It touches no disk and stops by itself after the time set under Settings (default 30 s). Should the program that times it be killed, the light stays on until this page is read again." /></th>
+            <th class="px-1 px-sm-4">Find<Help text="Blink flashes the bay's orange light so you can find the tray. It touches no disk and stops by itself after the time set under Settings (default 30 s). Should the program that times it be killed, the light stays on until this page is read again. A press anywhere on a bay's row does the same as Blink." /></th>
           </tr>
         </thead>
-        <tbody>
-          <tr v-for="bay in unit.bays" :key="bay.id" :data-bay="bay.id">
+        <tbody class="zebra">
+          <tr v-for="bay in unit.bays" :key="bay.id" :data-bay="bay.id"
+            :data-row-action="!busy && !bay.locating && drivable(bay) ? '' : null" @click="pressRow">
             <td class="px-1 px-sm-4">{{ bay.number }}</td>
             <td v-if="bay.disk" class="py-2 px-1 px-sm-4 wrap">
               <Fact :fact="bay.disk.model" brief />
@@ -31,7 +32,7 @@
               <div v-if="bay.light.derived" class="text-caption text-medium-emphasis">derived</div>
             </td>
             <td class="px-1 px-sm-4">
-              <v-btn size="small" variant="tonal" :aria-label="`Blink bay ${bay.id}`" :disabled="busy || bay.locating || !drivable(bay)"
+              <v-btn data-row-main size="small" variant="tonal" :aria-label="`Blink bay ${bay.id}`" :disabled="busy || bay.locating || !drivable(bay)"
                 @click="$emit('locate', bay.id)">{{ bay.locating ? 'Blinking' : 'Blink' }}</v-btn>
             </td>
           </tr>
@@ -45,7 +46,7 @@
       </template>
       <p v-else class="text-warning">Bays not numbered.</p>
       <v-table v-if="unit.fans.length || unit.facts.length" density="compact" class="mt-4">
-        <tbody>
+        <tbody class="zebra">
           <tr v-for="r in [...unit.fans, ...unit.facts]" :key="r.name">
             <td class="px-1 px-sm-4">{{ r.name }}<Help :text="r.about" /></td>
             <td class="px-1 px-sm-4 wrap" :class="{ 'text-error font-weight-bold': r.value === 'FAILED' }"><Fact :fact="r" brief /></td>
@@ -60,6 +61,7 @@
 <script setup>
 import Fact from './Fact.vue';
 import Help from './Help.vue';
+import { pressRow } from './rows.js';
 import ReadFrom from './ReadFrom.vue';
 
 const props = defineProps({
@@ -88,4 +90,9 @@ const columns = (unit) => {
 
 <style scoped>
 .wrap { overflow-wrap: anywhere; }
+/* Every second row has a shade of its own, which hover stands out from. */
+.zebra > tr:where(:nth-child(even)) { background: rgba(var(--v-theme-on-surface), 0.04); }
+tr[data-row-action]:hover > td, tr[data-row-action]:focus-within > td { background: rgba(var(--v-theme-on-surface), 0.09); }
+tr[data-row-action] { cursor: pointer; }
+tr[data-row-action]:has(:focus-visible) { outline: 2px solid rgb(var(--v-theme-primary)); outline-offset: -2px; }
 </style>

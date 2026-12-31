@@ -46,7 +46,7 @@
         <v-card-text>
           <v-table density="compact">
             <thead><tr><th class="px-1 px-sm-4">Device</th><th class="px-1 px-sm-4">Model, serial</th><th class="px-1 px-sm-4">State</th></tr></thead>
-            <tbody>
+            <tbody class="zebra">
               <tr v-for="d in report.disks_without_bay" :key="d.device">
                 <td class="px-1 px-sm-4">{{ d.device }}</td>
                 <td class="px-1 px-sm-4 wrap"><Fact :fact="d.model" brief /><Fact :fact="d.serial" brief /></td>
@@ -63,7 +63,7 @@
         <v-card-text>
           <p v-if="!report.temperatures.length" class="text-warning">Not known: the kernel offers no sensor in /sys/class/hwmon.</p>
           <v-table v-else density="compact">
-            <tbody>
+            <tbody class="zebra">
               <tr v-for="t in report.temperatures" :key="t.source">
                 <td class="px-1 px-sm-4">{{ t.name }}</td>
                 <td class="px-1 px-sm-4"><Fact :fact="t" brief /></td>
@@ -224,4 +224,6 @@ onUnmounted(() => timers.forEach(clearInterval));
 
 <style scoped>
 .wrap { overflow-wrap: anywhere; }
+/* Every second row has a shade of its own, which hover stands out from. */
+.zebra > tr:where(:nth-child(even)) { background: rgba(var(--v-theme-on-surface), 0.04); }
 </style>
