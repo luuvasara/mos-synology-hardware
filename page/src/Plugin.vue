@@ -106,6 +106,7 @@ import BayView from './BayView.vue';
 import Fact from './Fact.vue';
 import Help from './Help.vue';
 import ReadFrom from './ReadFrom.vue';
+import { loadSettings } from './settings.js';
 
 const report = ref(null);
 const settings = ref(null);
@@ -206,10 +207,7 @@ const save = () => attempt(async () => {
 
 onMounted(async () => {
   await attempt(async () => {
-    const s = await getSettings();
-    s.bay_lights ??= true;
-    s.locate_seconds ||= 30;
-    settings.value = s;
+    settings.value = await loadSettings(getSettings);
     await refresh();
   });
   await Promise.all([readDisks(), readPools()]);

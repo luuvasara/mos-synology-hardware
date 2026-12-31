@@ -2,6 +2,7 @@
 
 ## 2027.101.1
 
+- Your settings stay when the plugin is installed over itself: the package no longer brings a settings file, the defaults are in the program.
 - The plugin writes down which bay each disk is in, at start and when disks come and go, so that MOS's Disks and
   Pools pages and its dashboard can show the bay beside each disk ("DS 3", "DX 3"). That needs a MOS that reads it; on
   released MOS nothing changes.
