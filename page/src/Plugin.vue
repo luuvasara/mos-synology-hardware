@@ -37,6 +37,8 @@
           </v-card-text>
         </v-card>
 
+        <p v-if="report.units.length" class="text-caption text-medium-emphasis mb-2">This page shows the bays on every MOS.
+          The bay badges beside disks on MOS's own Disks and Pools pages and dashboard need our MOS version.</p>
         <BayView :units="report.units" :drives="drives" :busy="busy" @locate="locate" />
         <v-btn v-if="report.units.length" class="mb-4" variant="outlined" :disabled="busy" @click="stop">Stop all blinking</v-btn>
       </template>

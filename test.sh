@@ -13,5 +13,5 @@ cmd="docker run --rm -i --memory=1500m --memory-swap=1500m $image sh -euc 'mkdir
 	go test -p 2 -count=1 -v ./...
 	bash test/functions.sh
 	test -z \"\$unformatted\" || { echo not gofmt-ed: \$unformatted; exit 1; }'"
-tar -c go.mod main.go main_test.go internal functions settings.json maintainer.json plugins build.sh test.sh test driver |
+tar -c go.mod main.go main_test.go internal udev.rules functions settings.json maintainer.json plugins build.sh test.sh test driver |
 	if [ -n "${BUILD_HOST:-}" ]; then ssh "$BUILD_HOST" "${BUILD_WRAP:-} $cmd"; else sh -c "${BUILD_WRAP:-} $cmd"; fi

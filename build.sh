@@ -37,9 +37,10 @@ while read -r kernel sha; do
 done <"$tmp/kernels"
 
 deb=synology-hardware-$version-1+mos-plugin_amd64.deb
-tar -c LICENSE go.mod main.go internal -C "$tmp" page.tar modules |
+tar -c LICENSE go.mod main.go internal udev.rules -C "$tmp" page.tar modules |
 	on "docker run --rm -i $limits -e V=$version -e E=$epoch -e D=$deb $golang sh -euc 'mkdir /w; cd /w; tar x
-		mkdir -p root/DEBIAN root/usr/bin/plugins root/usr/lib/mos-synology-hardware root/usr/share/doc/mos-synology-hardware root/var/www/mos-plugins
+		mkdir -p root/DEBIAN root/usr/bin/plugins root/usr/lib/mos-synology-hardware root/usr/share/doc/mos-synology-hardware root/var/www/mos-plugins root/lib/udev/rules.d
+		cp udev.rules root/lib/udev/rules.d/90-mos-synology-hardware.rules
 		CGO_ENABLED=0 GOARCH=amd64 go build -p 2 -trimpath -buildvcs=false -ldflags=\"-s -w -buildid=\" -o root/usr/bin/plugins/mos-synology-hardware . >&2
 		tar -xf page.tar; cp -R dist/synology-hardware root/var/www/mos-plugins/
 		cp -R modules root/usr/lib/mos-synology-hardware/

@@ -411,3 +411,40 @@ func TestLights(t *testing.T) {
 		t.Error("not off")
 	}
 }
+
+func TestBadges(t *testing.T) {
+	f, s := machine(t)
+	f.put("sys/block/sda/dev", "8:0\n")
+	f.put("run/udev/data/b8:0", "E:ID_SERIAL=MADE_UP_AAA111\nE:ID_SERIAL_SHORT=AAA111\nE:ID_WWN_WITH_EXTENSION=0x5000c500aaaa0001\n")
+	got := map[string]Badge{}
+	for _, b := range s.Badges() {
+		got[b.Bay] = b
+	}
+	if len(got) != 3 {
+		t.Fatalf("three disks in bays, not the one elsewhere: %+v", got)
+	}
+	a := got["DS 1"]
+	if a.Serial != "AAA111" || a.ID != "wwn-0x5000c500aaaa0001" || !a.Confirmed || a.Enclosure != "DS2415+ main unit" || len(a.Help) != 7 {
+		t.Fatalf("%+v", a)
+	}
+	// Without a udev record the serial the kernel kept is used.
+	if got["DS 10"].Serial != "BBB222" || got["DX 4"].Serial != "CCC333" || got["DX 4"].Enclosure != "DX1215 expansion unit" {
+		t.Fatalf("%+v", got)
+	}
+
+	file, lock := filepath.Join(f.root, "bays/x.json"), filepath.Join(f.root, "run/lock")
+	if n, err := WriteBadges(file, lock, s.Badges); n != 3 || err != nil {
+		t.Fatal(n, err)
+	}
+	if !strings.Contains(f.read("bays/x.json"), `"version":1`) {
+		t.Fatal(f.read("bays/x.json"))
+	}
+	// A machine that is not known says nothing.
+	f.put("sys/class/dmi/id/product_name", "Other\n")
+	if n, err := WriteBadges(file, lock, s.Badges); n != 0 || err != nil {
+		t.Fatal(n, err)
+	}
+	if _, err := os.Stat(file); !os.IsNotExist(err) {
+		t.Fatal("an old file stays")
+	}
+}

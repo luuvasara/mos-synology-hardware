@@ -39,5 +39,6 @@ unset FAKE_FAIL
 go mos_osupdate 6.18.66-mos
 check "a driver for the new kernel: silent" '! grep -q "^notify" /tmp/calls'
 go uninstall
-check "removal unloads through the program" 'grep -qx "bin driver unload" /tmp/calls'
+check "removal unloads through the program, then takes the bay file away" '[ "$(cat /tmp/calls)" = "bin driver unload
+bin bays remove" ]'
 exit $fail

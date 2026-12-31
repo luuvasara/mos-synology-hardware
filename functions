@@ -44,4 +44,6 @@ uninstall() {
 	local out
 	out=$("$BIN" driver unload 2>&1) || tell "$out" warning
 	echo "$out"
+	# Last: unloading the driver writes the file again.
+	"$BIN" bays remove
 }

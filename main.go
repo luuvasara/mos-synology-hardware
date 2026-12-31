@@ -5,6 +5,7 @@
 //
 //	mos-synology-hardware locate BAY [--seconds N] | locate stop
 //	mos-synology-hardware driver apply | unload | has KERNEL
+//	mos-synology-hardware bays [remove]
 package main
 
 import (
@@ -17,6 +18,7 @@ import (
 	"os"
 	"os/exec"
 	"os/signal"
+	"path/filepath"
 	"strconv"
 	"syscall"
 	"time"
@@ -26,8 +28,12 @@ import (
 
 // The places the program uses; tests point them elsewhere.
 var (
-	host     = syno.Host{Root: "/"}
-	runDir   = "/run/mos-synology-hardware"
+	host   = syno.Host{Root: "/"}
+	runDir = "/run/mos-synology-hardware"
+
+	// Read by MOS's pages where they can show a bay beside a disk.
+	bayFile = "/run/mos-disk-bays/synology-hardware.json"
+
 	settings = "/boot/optional/plugins/synology-hardware/settings.json"
 	modules  = "/usr/lib/mos-synology-hardware/modules"
 	// MOS starts plugin programs with a short PATH.
@@ -35,7 +41,7 @@ var (
 	rmmod  = "/usr/sbin/rmmod"
 )
 
-const usage = "usage: mos-synology-hardware status | locate BAY [--seconds N] | locate stop | driver apply | driver unload | driver has KERNEL"
+const usage = "usage: mos-synology-hardware status | locate BAY [--seconds N] | locate stop | driver apply | driver unload | driver has KERNEL | bays [remove]"
 
 type options struct {
 	BayLights     bool `json:"bay_lights"`
@@ -79,6 +85,16 @@ func locator() syno.Locator {
 		case <-time.After(d):
 		}
 	}}
+}
+
+// writeBays says which bay each disk is in, for MOS's own pages. A machine that
+// is not known gets no file.
+func writeBays() (int, error) {
+	return syno.WriteBadges(bayFile, filepath.Join(runDir, "bays.lock"), syno.Synology{Host: host}.Badges)
+}
+
+func bayProblem(err error) string {
+	return "The bays beside the disks on MOS's own pages could not be written (" + bayFile + "): " + err.Error()
 }
 
 type message struct {
@@ -139,6 +155,9 @@ func dispatch(ctx context.Context, args []string) (any, error) {
 		if _, err := readOptions(); err != nil {
 			r.Notes = append(r.Notes, err.Error())
 		}
+		if _, err := writeBays(); err != nil {
+			r.Notes = append(r.Notes, bayProblem(err))
+		}
 		return r, nil
 	case len(args) == 2 && args[0] == "locate" && args[1] == "stop":
 		_, err := locator().Active(true)
@@ -161,10 +180,17 @@ func dispatch(ctx context.Context, args []string) (any, error) {
 		// An unreadable file means the defaults; status says so on the page.
 		o, _ := readOptions()
 		m, err := loader().Apply(ctx, o.BayLights)
+		// The expansion unit's bays are known once the driver names the unit.
+		if _, w := writeBays(); w != nil {
+			fmt.Fprintln(os.Stderr, bayProblem(w))
+		}
 		return message{m}, err
 	case len(args) == 2 && args[0] == "driver" && args[1] == "unload":
 		_, off := locator().Active(true)
 		m, err := loader().Unload(ctx)
+		if _, w := writeBays(); w != nil {
+			fmt.Fprintln(os.Stderr, bayProblem(w))
+		}
 		return message{m}, errors.Join(off, err)
 	case len(args) == 3 && args[0] == "driver" && args[1] == "has":
 		l := loader()
@@ -177,6 +203,11 @@ func dispatch(ctx context.Context, args []string) (any, error) {
 			}
 		}
 		return nil, fmt.Errorf("no driver for kernel %q in this version of the plugin", args[2])
+	case len(args) == 1 && args[0] == "bays":
+		n, err := writeBays()
+		return map[string]int{"disks": n}, err
+	case len(args) == 2 && args[0] == "bays" && args[1] == "remove":
+		return map[string]int{"disks": 0}, syno.RemoveBadges(bayFile)
 	}
 	return nil, errors.New(usage)
 }

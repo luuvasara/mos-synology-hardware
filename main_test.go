@@ -14,6 +14,7 @@ func point(t *testing.T) string {
 	root := t.TempDir()
 	host.Root, runDir, modules = root, filepath.Join(root, "run"), filepath.Join(root, "modules")
 	settings = filepath.Join(root, "settings.json")
+	bayFile = filepath.Join(root, "bays/synology-hardware.json")
 	return root
 }
 

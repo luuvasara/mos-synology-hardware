@@ -32,6 +32,8 @@ Open Settings, System Configuration, MOS Hub Settings and add [mos-templates](ht
 - **Bays.** Every bay with its disk, serial number, MOS pool and slot, temperature and power state. The page follows
   changed and pulled disks by itself. The program sends no command to a disk for this: it reads what the kernel
   kept when it found the disk, and MOS supplies the power state and temperature.
+- **Bays on MOS's own pages.** The badges beside disks on MOS's Disks and Pools pages and dashboard need our MOS
+  version, not released MOS; this plugin's page shows the bays on every MOS.
 - **Light column.** With the bay lights on, a bay with a disk is shown green and one without dark. These two are
   derived from the driver's setting and the disk that is seen, not read from the lamp, and are marked so.
 - **Blink.** Flashes a bay's orange light for 30 seconds (1 to 300, under Settings) so that you find the tray. The plugin runs

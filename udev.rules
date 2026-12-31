@@ -1,0 +1,2 @@
+# A disk came or went: write down again which bay each disk is in.
+ACTION=="add|remove", SUBSYSTEM=="block", ENV{DEVTYPE}=="disk", KERNEL=="sd*", RUN+="/usr/bin/plugins/mos-synology-hardware bays"

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2027.101.1
+
+- The plugin writes down which bay each disk is in, at start and when disks come and go, so that MOS's Disks and
+  Pools pages and its dashboard can show the bay beside each disk ("DS 3", "DX 3"). That needs a MOS that reads it; on
+  released MOS nothing changes.
+
 ## 2026.1231.2
 
 - The Plugins page shows the plugin's picture, the one the hub shows, instead of a one-colour symbol.
