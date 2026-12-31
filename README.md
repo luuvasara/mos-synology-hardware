@@ -1,3 +1,5 @@
+<img src="images/synology-hardware.png" alt="Synology Hardware icon" width="96" align="right">
+
 # Synology Hardware for MOS
 
 A plugin for [MOS](https://docs.mos-official.net/), the Modular Operating System for servers and homelabs, on a
