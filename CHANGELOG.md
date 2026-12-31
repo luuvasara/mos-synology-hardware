@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.1231.2
+
+- The Plugins page shows the plugin's picture, the one the hub shows, instead of a one-colour symbol.
+
 ## 2026.1231.1
 
 - A press anywhere on a bay's row blinks its light, as its Blink button does.

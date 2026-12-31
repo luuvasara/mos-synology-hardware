@@ -23,7 +23,7 @@ on() { # a command, here or on the build host
 	if [ -n "${BUILD_HOST:-}" ]; then ssh "$BUILD_HOST" "${BUILD_WRAP:-} $1"; else sh -c "${BUILD_WRAP:-} $1"; fi
 }
 
-tar -c page/package.json page/package-lock.json page/plugin.config.js page/vite.config.js page/index.html page/src |
+tar -c page/package.json page/package-lock.json page/plugin.config.js page/vite.config.js page/index.html page/src --transform='s,^images/synology-hardware\.png$,page/public/icon.png,' images/synology-hardware.png |
 	on "docker run --rm -i $limits $node sh -euc 'mkdir /w; cd /w; tar x; cd page; npm ci --no-audit --no-fund >&2; npm run build >&2; tar c dist'" >"$tmp/page.tar"
 
 # The driver, one build per kernel listed in driver/kernels.
