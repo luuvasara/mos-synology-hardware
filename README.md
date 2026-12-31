@@ -7,6 +7,20 @@ Synology NAS (network-attached storage): the DS2415+, alone or with a DX1215 exp
 in which drive bay, finds a disk by the bay's LED (light-emitting diode), reads the expansion unit's fan state and
 the board temperatures, and carries the Linux kernel driver (`synology_dx`) these need.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/screenshot-1-dark.png">
+  <img src="images/screenshot-1.png" alt="Synology Hardware page: the bays of the main unit with their disks, lights and pools">
+</picture>
+
+*You see which disk sits in which bay.*
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/screenshot-2-dark.png">
+  <img src="images/screenshot-2.png" alt="The DX1215 expansion unit: bays, fan level, fan state and power">
+</picture>
+
+*With a DX1215, its bays and fan state are shown too.*
+
 **Experimental.** See [Tested on real hardware](#tested-on-real-hardware) for what has and has not run on a unit.
 
 ## Install
