@@ -61,7 +61,7 @@
       <v-card class="mb-4">
         <v-card-title>Temperatures<Help text="Board and processor sensors the Linux kernel offers. Disk temperatures are shown with each disk." /></v-card-title>
         <v-card-text>
-          <p v-if="!report.temperatures.length" class="text-warning">Not known: the kernel offers no sensor in /sys/class/hwmon.</p>
+          <p v-if="!report.temperatures.length" class="warn-text">Not known: the kernel offers no sensor in /sys/class/hwmon.</p>
           <v-table v-else density="compact">
             <tbody class="zebra">
               <tr v-for="t in report.temperatures" :key="t.source">
@@ -86,7 +86,7 @@
           :error="badSeconds" hide-details>
           <template #append><Help text="How long Blink flashes a bay's light. It then stops by itself, also if this page is closed." /></template>
         </v-text-field>
-        <p class="text-caption" :class="{ 'text-error': badSeconds }">{{ badSeconds ? 'A whole number from 1 to 300, ex. 60'
+        <p class="text-caption" :class="{ 'bad-text': badSeconds }">{{ badSeconds ? 'A whole number from 1 to 300, ex. 60'
           : '1 to 300; ex. 60 gives time to walk to the machine. Default 30' }}</p>
       </v-card-text>
       <v-card-actions>
@@ -223,7 +223,12 @@ onUnmounted(() => timers.forEach(clearInterval));
 </script>
 
 <style scoped>
+/* Text in a tinted box: the tint and the icon carry the colour, the words are read like any other. */
+:deep(.v-alert--variant-tonal .v-alert__content) { color: rgb(var(--v-theme-on-surface)); }
 .wrap { overflow-wrap: anywhere; }
+/* The theme's colours, moved towards the text colour until they read on every ground. */
+.warn-text { color: color-mix(in srgb, rgb(var(--v-theme-warning)) 55%, rgb(var(--v-theme-on-surface))); }
+.bad-text { color: color-mix(in srgb, rgb(var(--v-theme-error)) 55%, rgb(var(--v-theme-on-surface))); }
 /* Every second row has a shade of its own, which hover stands out from. */
 .zebra > tr:where(:nth-child(even)) { background: rgba(var(--v-theme-on-surface), 0.04); }
 </style>

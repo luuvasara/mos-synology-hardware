@@ -44,12 +44,12 @@
         <p v-if="unit.bays.some((b) => !drivable(b))" class="text-caption mt-2">Blink is greyed out where the bay's light
           cannot be driven; the Light column says why.</p>
       </template>
-      <p v-else class="text-warning">Bays not numbered.</p>
+      <p v-else class="warn-text">Bays not numbered.</p>
       <v-table v-if="unit.fans.length || unit.facts.length" density="compact" class="mt-4">
         <tbody class="zebra">
           <tr v-for="r in [...unit.fans, ...unit.facts]" :key="r.name">
             <td class="px-1 px-sm-4">{{ r.name }}<Help :text="r.about" /></td>
-            <td class="px-1 px-sm-4 wrap" :class="{ 'text-error font-weight-bold': r.value === 'FAILED' }"><Fact :fact="r" brief /></td>
+            <td class="px-1 px-sm-4 wrap" :class="{ 'failed font-weight-bold': r.value === 'FAILED' }"><Fact :fact="r" brief /></td>
           </tr>
         </tbody>
       </v-table>
@@ -90,6 +90,9 @@ const columns = (unit) => {
 
 <style scoped>
 .wrap { overflow-wrap: anywhere; }
+/* The theme's colours, moved towards the text colour until they read on every ground. */
+.warn-text { color: color-mix(in srgb, rgb(var(--v-theme-warning)) 55%, rgb(var(--v-theme-on-surface))); }
+.failed { color: color-mix(in srgb, rgb(var(--v-theme-error)) 55%, rgb(var(--v-theme-on-surface))); }
 /* Every second row has a shade of its own, which hover stands out from. */
 .zebra > tr:where(:nth-child(even)) { background: rgba(var(--v-theme-on-surface), 0.04); }
 tr[data-row-action]:hover > td, tr[data-row-action]:focus-within > td { background: rgba(var(--v-theme-on-surface), 0.09); }
