@@ -7,6 +7,10 @@ Synology NAS (network-attached storage): the DS2415+, alone or with a DX1215 exp
 in which drive bay, finds a disk by the bay's LED (light-emitting diode), reads the expansion unit's fan state and
 the board temperatures, and carries the Linux kernel driver (`synology_dx`) these need.
 
+## Why this plugin
+
+MOS 0.6.4 lists disks by device name, and nothing says which of the 12 bays of a DS2415+, or the 12 of a DX1215, one is in. When a disk fails you have to guess, and pulling the wrong one may take a healthy disk out of an array that has just lost one. The bay lights that would help stay dark without a driver that MOS does not have, so the plugin brings one.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/screenshot-1-dark.png">
   <img src="images/screenshot-1.png" alt="Synology Hardware page: the bays of the main unit with their disks, lights and pools">
